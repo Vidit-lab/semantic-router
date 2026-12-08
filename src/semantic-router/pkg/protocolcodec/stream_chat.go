@@ -26,6 +26,7 @@ type chatStreamDecoder struct {
 	deferredToolCompletion bool         // empty calls wait for trailing output-limit usage
 	nullToolArguments      map[int]bool // raw null placeholders, indexed by neutral item
 	reasoningDetails       *chatReasoningDetailState
+	toolIndexes            chatToolIndexAssigner // positions for tool calls that omit "index"
 }
 
 type chatContentKey struct {
@@ -274,6 +275,7 @@ func (decoder *chatStreamDecoder) pushFrame(frame []byte) ([]llmprotocol.Event, 
 	}
 	var diagnostics llmprotocol.Diagnostics
 	decoder.appendStreamUnknownFields(&diagnostics, llmprotocol.OpenAIChatV1, unknownFields)
+	decoder.toolIndexes.assign(parsed.Data, chunk.Choices)
 	if err := validateChatStreamChunk(chunk); err != nil {
 		return nil, diagnostics, err
 	}
