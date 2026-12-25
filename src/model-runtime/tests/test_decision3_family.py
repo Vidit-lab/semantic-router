@@ -717,15 +717,23 @@ def test_every_model_records_goldens_and_kernel_choices(model):
         "cpu:x86_64:avx512:bf16_native:amd:zentorch",
         "cpu:x86_64:avx2:bf16_emulated",
     }
+    cuda_sm89 = {
+        "vllm-sr/d3-edge",
+        "vllm-sr/d3-lite",
+        "vllm-sr/d3-nano",
+        "vllm-sr/d3.1-nano",
+        "vllm-sr/d3-mini",
+        "vllm-sr/d3-flash",
+    }
     if model.repo_id == "vllm-sr/d3.1-nano":
         expected, bf16 = {"cpu", "rocm:gfx942"}, set()
-    elif model.repo_id == "vllm-sr/d3-edge":
-        expected.add("cuda:sm_89")
-        devices.add("cuda:sm_89")
     elif model.repo_id == "vllm-sr/d3-ultra":
         expected.add("rocm:gfx942")
     elif model.repo_id == "vllm-sr/d3-mini":
         expected.update({"npu", "npu:Ascend950DT"})
+    if model.repo_id in cuda_sm89:
+        expected.add("cuda:sm_89")
+        devices.add("cuda:sm_89")
     assert set(model.golden_answers) == expected
     for answers in model.golden_answers.values():
         assert set(answers) == {
